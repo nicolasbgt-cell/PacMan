@@ -3,6 +3,7 @@ __pycache__/
 .mypy_cache/
 .pytest_cache/
 *.pyc
+venv/
 .venv/
 env/
 build/
@@ -10,3 +11,4 @@ dist/
 *.egg-info/
 *.swp
 *.swo
+
