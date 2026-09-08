@@ -37,9 +37,15 @@ import pygame
 try:
     from pacman.generation.amazing_adapter import generate
     from pacman.contracts.maze_sources import MazeData
-    from pacman.presentation.renderer import (
-        draw_maze, draw_player, WALL_NORTH, WALL_EAST, WALL_SOUTH, WALL_WEST,
+    from pacman.engine.maze import (
+        WALL_EAST,
+        WALL_NORTH,
+        WALL_SOUTH,
+        WALL_WEST,
+        can_move,
     )
+    from pacman.presentation.renderer import draw_maze, draw_player
+
 except ImportError as exc:
     print(
         f"Import failed: {exc}\n"
@@ -76,14 +82,6 @@ def generate_maze(width: int, height: int, seed: Optional[int]) -> "MazeData":
     except RuntimeError as exc:
         print(f"Maze generation failed (seed={used_seed}): {exc}", file=sys.stderr)
         sys.exit(1)
-
-
-# This is Tiphaine's part: it lives here for now as a stand-in so the demo
-# is playable, but her real engine code should define this (or something
-# equivalent) in her own module — not in the rendering file above.
-def can_move(maze: list[list[int]], x: int, y: int, direction_bit: int) -> bool:
-    """Return True if there is no wall in the given direction from (x, y)."""
-    return not (maze[y][x] & direction_bit)
 
 
 def main() -> None:

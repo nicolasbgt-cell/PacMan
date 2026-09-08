@@ -1,3 +1,4 @@
 pytest
 flake8
-mypypygame==2.6.1
+mypy
+pygame==2.6.1

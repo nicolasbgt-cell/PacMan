@@ -8,7 +8,7 @@ def main() -> int:
         return 1
 
     file = sys.argv[1].endswith(".json")
-    file_is_here = os. path.exists(sys.argv[1])
+    file_is_here = os.path.exists(sys.argv[1])
 
     if file and file_is_here:
         print("Config loaded:", sys.argv[1])
