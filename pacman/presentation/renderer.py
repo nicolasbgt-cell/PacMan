@@ -1,99 +1,92 @@
-"""Nicolas's part: everything that draws the maze and entities on screen.
-
-This is the ONLY file where sprites/images should be loaded and blit()'d.
-Tiphaine's engine/rules code never imports anything from here — it only
-works with grid coordinates and the maze bitmask.
-"""
-
-from __future__ import annotations
-
+from pacman.contracts.maze_sources import WALL_NORTH, WALL_SOUTH
+from pacman.contracts.maze_sources import WALL_EAST, WALL_WEST
+from pacman.presentation.theme import Theme
+from pacman.presentation.coordinates import resize_picture
 import pygame
 
-# Bitmask convention (shared contract with the engine side): a set bit
-# means a wall is CLOSED in that direction. 1=North, 2=East, 4=South, 8=West.
-# Value 15 marks an isolated "42" logo cell (walled on all sides).
-WALL_NORTH = 1
-WALL_EAST = 2
-WALL_SOUTH = 4
-WALL_WEST = 8
 
-# --- Placeholder colors: replace this section once you have real sprites --
-CORRIDOR_COLOR = (25, 25, 35)
-WALL_COLOR = (230, 230, 230)
-CELL_42_COLOR = (90, 40, 40)
-PLAYER_COLOR = (240, 200, 40)
+CORRIDOR: pygame.Surface | None = None
+WALL: pygame.Surface | None = None
+PATTERN: pygame.Surface | None = None
+PLAYER: pygame.Surface | None = None
+MENU_BACKGROUND: pygame.Surface | None = None
+MENU_SUBTITLE: pygame.Surface | None = None
 WALL_THICKNESS_RATIO = 0.12
 
+def load_menu_assets(theme: Theme) -> None:
+
+    global MENU_BACKGROUND, MENU_SUBTITLE
+
+    subtitle = pygame.image.load(theme.choice_of_theme / "menu_subtitle_1024.png")
+    background = pygame.image.load(theme.choice_of_theme / "menu_background.png")
+    MENU_SUBTITLE = resize_picture(subtitle, (1024, 1024))
+    MENU_BACKGROUND = resize_picture(background, (1024, 1024))
+
+def load_tiles(theme: Theme) -> None:
+
+    global CORRIDOR, WALL, PATTERN, PLAYER
+
+    CORRIDOR = pygame.image.load(theme.choice_of_theme / "IMG_3194.JPG")
+    WALL = pygame.image.load(theme.choice_of_theme / "IMG_3195.JPG")
+    PATTERN = pygame.image.load(theme.choice_of_theme / "IMG_3200.JPG")
+    PLAYER = pygame.image.load(theme.choice_of_theme / "nom_fichier.png").convert_alpha()
 
 def draw_maze(
-    screen: "pygame.Surface",
+    screen: pygame.Surface,
     maze: list[list[int]],
     cell_size: int,
     offset: tuple[int, int] = (0, 0),
 ) -> None:
-    """Draw a maze grid onto a pygame surface.
+    
+    assert CORRIDOR is not None
+    assert WALL is not None
+    assert PATTERN is not None
+    assert PLAYER is not None
 
-    Args:
-        screen: target pygame surface to draw on.
-        maze: 2D grid of bitmasks (rows of maze[y][x]).
-        cell_size: size in pixels of one maze cell.
-        offset: (x, y) pixel offset where the maze top-left starts.
-    """
     ox, oy = offset
-    thickness = max(1, int(cell_size * WALL_THICKNESS_RATIO))
 
     for y, row in enumerate(maze):
         for x, value in enumerate(row):
-            cell_x = ox + x * cell_size
-            cell_y = oy + y * cell_size
-            fill_color = CELL_42_COLOR if value == 15 else CORRIDOR_COLOR
-            pygame.draw.rect(
-                screen, fill_color, pygame.Rect(cell_x, cell_y, cell_size, cell_size)
-            )
+            cell_x = (x * cell_size) + ox 
+            cell_y = (y * cell_size) + oy
 
-            # TODO(Nicolas): replace these 4 pygame.draw.line calls with
-            # screen.blit(your_tile_image, (cell_x, cell_y)) once you have
-            # sprites. `value` (0-15) is already the tile index you need.
+            if value == 15:
+                tile = PATTERN
+            else:
+                tile = CORRIDOR
+
+            resize_tile = resize_picture(tile, (cell_size, cell_size))
+            screen.blit(resize_tile, (cell_x, cell_y))
+
+            thickness = int(cell_size * WALL_THICKNESS_RATIO)
+
             if value & WALL_NORTH:
-                pygame.draw.line(
-                    screen, WALL_COLOR,
-                    (cell_x, cell_y), (cell_x + cell_size, cell_y), thickness,
-                )
-            if value & WALL_SOUTH:
-                pygame.draw.line(
-                    screen, WALL_COLOR,
-                    (cell_x, cell_y + cell_size),
-                    (cell_x + cell_size, cell_y + cell_size), thickness,
-                )
-            if value & WALL_WEST:
-                pygame.draw.line(
-                    screen, WALL_COLOR,
-                    (cell_x, cell_y), (cell_x, cell_y + cell_size), thickness,
-                )
+                resize_wall_north = resize_picture(WALL, (cell_size, thickness))
+                screen.blit(resize_wall_north, (cell_x, cell_y))
             if value & WALL_EAST:
-                pygame.draw.line(
-                    screen, WALL_COLOR,
-                    (cell_x + cell_size, cell_y),
-                    (cell_x + cell_size, cell_y + cell_size), thickness,
-                )
+                resize_wall_east = resize_picture(WALL, (thickness, cell_size))
+                screen.blit(resize_wall_east, (cell_x + cell_size - thickness, cell_y))
+            if value & WALL_SOUTH:
+                resize_wall_south = resize_picture(WALL, (cell_size, thickness))
+                screen.blit(resize_wall_south, (cell_x, cell_y+ cell_size - thickness))
+            if value & WALL_WEST:
+                resize_wall_west = resize_picture(WALL, (thickness, cell_size))
+                screen.blit(resize_wall_west, (cell_x, cell_y))
+
 
 
 def draw_player(
-    screen: "pygame.Surface",
+    screen: pygame.Surface,
     grid_pos: tuple[int, int],
-    cell_size: int,
-    offset: tuple[int, int] = (0, 0),
-) -> None:
-    """Draw the player at a grid position (placeholder circle for now).
+     cell_size: int,
+     offset: tuple[int, int] = (0, 0),
+ ) -> None:
+ 
+     assert PLAYER is not None
+     ox, oy = offset
+     gx, gy = grid_pos
 
-    Args:
-        screen: target pygame surface.
-        grid_pos: (x, y) cell coordinates of the player.
-        cell_size: size in pixels of one maze cell.
-        offset: (x, y) pixel offset where the maze top-left starts.
-    """
-    # TODO(Nicolas): replace this circle with screen.blit(your_sprite, ...)
-    ox, oy = offset
-    x, y = grid_pos
-    center = (ox + x * cell_size + cell_size // 2, oy + y * cell_size + cell_size // 2)
-    pygame.draw.circle(screen, PLAYER_COLOR, center, max(2, cell_size // 3))
+     cell_x = (gx * cell_size) + ox
+
+     resize_player = resize_picture(PLAYER, (cell_size, cell_size))
+     screen.blit(resize_player, (cell_x, cell_y))

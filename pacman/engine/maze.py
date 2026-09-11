@@ -5,12 +5,14 @@ from pacman.contracts.maze_sources import (
 	WALL_WEST,
 )
 
+
 DIRECTION_OFFSETS = {
 	WALL_NORTH: (0, -1),
 	WALL_EAST: (1, 0),
 	WALL_SOUTH: (0, 1),
 	WALL_WEST: (-1, 0),
 }
+
 
 OPPOSITE_WALL = {
 	WALL_NORTH: WALL_SOUTH,

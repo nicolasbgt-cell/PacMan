@@ -4,10 +4,10 @@ venv:
 install: venv
 		pac_venv/bin/pip install -r requirements.txt
 
-run: install
+run:
 		pac_venv/bin/python3 pac-man.py config.json
 
-debug: install
+debug:
 		pac_venv/bin/python3 -m pdb pac-man.py config.json
 
 clean:
@@ -16,10 +16,10 @@ clean:
 		find . -type d -name ".pytest_cache" -exec rm -rf {} +
 		rm -rf pac_venv
 
-lint: install
+lint:
 		flake8 .
 		mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
-lint-strict: install
+lint-strict:
 		flake8 .
 		mypy . --strict

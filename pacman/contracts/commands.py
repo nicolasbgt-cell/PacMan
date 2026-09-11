@@ -2,6 +2,7 @@ from enum import auto, Enum
 
 
 class Command(Enum):
+
     MOVE_UP = auto()
     MOVE_RIGHT = auto()
     MOVE_DOWN = auto()
@@ -9,4 +10,4 @@ class Command(Enum):
     PAUSE = auto()
     CONFIRM = auto()
     BACK = auto()
-    QUIT =auto()
+    QUIT = auto()
