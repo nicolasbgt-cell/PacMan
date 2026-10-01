@@ -1,55 +1,66 @@
+from pacman.contracts.snapshots import Direction
 from pacman.contracts.maze_sources import (
-	WALL_NORTH,
-	WALL_EAST,
-	WALL_SOUTH,
-	WALL_WEST,
+    WALL_NORTH,
+    WALL_EAST,
+    WALL_SOUTH,
+    WALL_WEST,
 )
 
 
 DIRECTION_OFFSETS = {
-	WALL_NORTH: (0, -1),
-	WALL_EAST: (1, 0),
-	WALL_SOUTH: (0, 1),
-	WALL_WEST: (-1, 0),
+    Direction.UP: (0, -1),
+    Direction.RIGHT: (1, 0),
+    Direction.DOWN: (0, 1),
+    Direction.LEFT: (-1, 0),
+}
+
+
+DIRECTION_WALLS = {
+    Direction.UP: WALL_NORTH,
+    Direction.RIGHT: WALL_EAST,
+    Direction.DOWN: WALL_SOUTH,
+    Direction.LEFT: WALL_WEST,
 }
 
 
 OPPOSITE_WALL = {
-	WALL_NORTH: WALL_SOUTH,
-	WALL_EAST: WALL_WEST,
-	WALL_SOUTH: WALL_NORTH,
-	WALL_WEST: WALL_EAST,
+    WALL_NORTH: WALL_SOUTH,
+    WALL_EAST: WALL_WEST,
+    WALL_SOUTH: WALL_NORTH,
+    WALL_WEST: WALL_EAST,
 }
 
 
 def can_move(
-	maze: list[list[int]],
-	x: int,
-	y: int,
-	direction: int,
+    maze: list[list[int]],
+    x: int,
+    y: int,
+    direction: Direction,
 ) -> bool:
-	"""Return whether both sides of a passage are open."""
-	if (
-		not maze
-		or y < 0
-		or y >= len(maze)
-		or x < 0
-		or x >= len(maze[y])
-	):
-		return False
+    """Return whether both sides of a passage are open."""
+    if (
+        not maze
+        or y < 0
+        or y >= len(maze)
+        or x < 0
+        or x >= len(maze[y])
+    ):
+        return False
 
-	if maze[y][x] & direction:
-		return False
+    wall = DIRECTION_WALLS[direction]
 
-	dx, dy = DIRECTION_OFFSETS[direction]
-	destination_x = x + dx
-	destination_y = y + dy
+    if maze[y][x] & wall:
+        return False
 
-	if not 0 <= destination_y < len(maze):
-		return False
-	if not 0 <= destination_x < len(maze[destination_y]):
-		return False
+    dx, dy = DIRECTION_OFFSETS[direction]
+    destination_x = x + dx
+    destination_y = y + dy
 
-	destination = maze[destination_y][destination_x]
+    if not 0 <= destination_y < len(maze):
+        return False
+    if not 0 <= destination_x < len(maze[destination_y]):
+        return False
 
-	return not (destination & OPPOSITE_WALL[direction])
+    destination = maze[destination_y][destination_x]
+
+    return not (destination & OPPOSITE_WALL[wall])

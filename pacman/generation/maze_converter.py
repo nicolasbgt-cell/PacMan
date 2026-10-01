@@ -4,6 +4,8 @@ from pacman.contracts.snapshots import MazeSnapshot
 
 def to_maze_snapshot(maze_data: MazeData) -> MazeSnapshot:
 
+    """Convert generated maze data into a maze snapshot."""
+
     converted_maze = []
     row_maze = maze_data.maze
 

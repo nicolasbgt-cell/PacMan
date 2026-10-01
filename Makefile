@@ -1,25 +1,26 @@
-venv:
-		python3 -m venv pac_venv
-
-install: venv
-		pac_venv/bin/pip install -r requirements.txt
+install:
+		pip install -r requirements.txt
 
 run:
-		pac_venv/bin/python3 pac-man.py config.json
+		python3 pac-man.py config.json
 
 debug:
-		pac_venv/bin/python3 -m pdb pac-man.py config.json
+		python3 -m pdb pac-man.py config.json
 
 clean:
 		find . -type d -name "__pycache__" -exec rm -rf {} +
 		find . -type d -name ".mypy_cache" -exec rm -rf {} +
 		find . -type d -name ".pytest_cache" -exec rm -rf {} +
-		rm -rf pac_venv
+		rm -rf build dist
+
+package: clean
+		python3 -m pip install pyinstaller
+		python3 -m PyInstaller --noconfirm --name pacman \
+			--add-data "assets:assets" pac-man.py
+		cp config.json dist/pacman/config.json
+		cp PACKAGE_README.txt dist/pacman/README.txt
+		cd dist && zip -qr ../pacman-linux.zip pacman
 
 lint:
 		flake8 .
 		mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
-
-lint-strict:
-		flake8 .
-		mypy . --strict

@@ -6,13 +6,11 @@ def generate(width: int, height: int, seed: int) -> MazeData:
 
     """Generate a Pac-Man maze via A-Maze-ing."""
 
-    center = (width // 2, height // 2)
-
     try:
         generator = MazeGenerator(
                 size=(width, height),
-                entry_cell=center,
-                exit_cell=(0, 0),
+                entry_cell=(1, 1),
+                exit_cell=(1, 1),
                 perfect=False,
                 seed=seed,)
     except ValueError as error:
