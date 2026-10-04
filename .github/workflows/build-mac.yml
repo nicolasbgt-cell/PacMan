@@ -1,0 +1,30 @@
+name: Build Mac
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pygame pyinstaller vendor/mazegenerator-2.1.0-py3-none-any.whl
+
+      - name: Build with PyInstaller
+        run: python -m PyInstaller --noconfirm --name pacman --add-data "assets:assets" pac-man.py
+
+      - name: Add config and README
+        run: |
+          cp config.json dist/pacman/config.json
+          cp PACKAGE_README.txt dist/pacman/README.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pacman-macos
+          path: dist/pacman
